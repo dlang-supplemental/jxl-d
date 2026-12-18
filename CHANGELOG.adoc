@@ -1,5 +1,7 @@
 = Changelog
 
+See also the link:https://dlang-supplemental.github.io/docs/home/changelog/[dlang-supplemental Docs Hub Changelog].
+
 == 2026-12-06 — CI macos-15-intel
 
 * Replace retired GitHub Actions `macos-13` Intel runner with `macos-15-intel` (https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/).
