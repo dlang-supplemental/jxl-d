@@ -73,8 +73,33 @@ jobs:
           dub build --compiler=ldc2
           dub test --compiler=ldc2
 
+      - name: Build + test decode dependency only (Windows ARM64)
+        if: ${{ !matrix.has_libjxl && matrix.os == 'windows-11-arm' }}
+        working-directory: jxl-rs-d
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = @(
+            "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe",
+            "$env:ProgramFiles\Microsoft Visual Studio\Installer\vswhere.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $vswhere) { throw 'vswhere.exe not found' }
+          $vsdev = & $vswhere -latest -products * -find '**/VsDevCmd.bat' | Select-Object -First 1
+          if (-not $vsdev) { throw 'VsDevCmd.bat not found' }
+          $bat = @"
+          call "$vsdev" -arch=arm64 -host_arch=amd64
+          if errorlevel 1 exit /b 1
+          dub build --compiler=ldc2 --arch=aarch64
+          if errorlevel 1 exit /b 1
+          dub test --compiler=ldc2 --arch=aarch64
+          "@
+          $p = Join-Path $env:RUNNER_TEMP 'jxl-d-arm64.cmd'
+          [IO.File]::WriteAllText($p, $bat.Trim(), [System.Text.UTF8Encoding]::new($false))
+          cmd /c $p
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Build + test decode dependency only
-        if: ${{ !matrix.has_libjxl }}
+        if: ${{ !matrix.has_libjxl && matrix.os != 'windows-11-arm' }}
         working-directory: jxl-rs-d
         shell: bash
         run: |

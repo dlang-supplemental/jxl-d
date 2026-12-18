@@ -9,6 +9,7 @@ targetName "jxl_d"
 
 dependency "jxl-rs-d" path="../jxl-rs-d"
 dependency "libjxl-d" repository="git+https://github.com/bildhuus/libjxl-d.git" version="~main"
+lflags "-L/" platform="linux"
 
 importPaths "source"
 sourcePaths "source"
